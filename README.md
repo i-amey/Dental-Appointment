@@ -1,247 +1,429 @@
 # Dental Appointment Management System
 
-A conversational AI system for managing dental appointments, powered by LangGraph and Grok-4 (xAI). This project demonstrates a multi-agent architecture where specialized agents work together to handle different appointment-related tasks through natural language interactions.
+A conversational AI application that automates dental appointment management using **LangGraph** and **Grok-4 (xAI)**. The project showcases a **multi-agent architecture**, where multiple specialized AI agents collaborate to understand user requests and perform appointment-related operations through natural language conversations.
 
-## Overview
+---
 
-This system provides a chat-based interface for patients and clinic staff to:
-- **Check available appointment slots** and doctor information
-- **Book new appointments** with preferred doctors
-- **Cancel existing appointments**
-- **Reschedule appointments** to different time slots
+# Project Overview
 
-The system uses a supervisor agent that intelligently routes user requests to the appropriate specialized agent based on the detected intent, making it an excellent educational example of multi-agent AI systems.
+The application enables patients and clinic staff to interact with the system using everyday language to perform common appointment management tasks, including:
 
-## Architecture
+* Viewing doctor schedules and available appointment slots
+* Scheduling new dental appointments
+* Cancelling existing appointments
+* Rescheduling appointments to different dates or times
 
-### Multi-Agent Design
+Instead of relying on a single monolithic AI, the system employs a **Supervisor Agent** that identifies the user's intent and delegates the request to the most suitable specialized agent. This makes the project an effective demonstration of agent orchestration using LangGraph.
 
-The system follows a supervisor pattern where a central coordinator analyzes user messages and routes them to the most appropriate specialized agent:
+---
+
+# System Architecture
+
+## Multi-Agent Workflow
+
+The application follows a centralized routing architecture where one supervisor coordinates several domain-specific agents.
 
 ```
-                    ┌──────────────┐
-                    │   Supervisor │ ← Intent classification & routing
-                    └──────┬───────┘
-                           │
-          ┌────────────────┼────────────────┐
-          │                │                │
-          ▼                ▼                ▼
-   ┌─────────────┐ ┌─────────────┐ ┌───────────────┐
-   │ Info Agent  │ │   Booking   │ │  Cancellation │
-   │             │ │    Agent    │ │    Agent      │
-   └─────────────┘ └─────────────┘ └───────────────┘
-          │
-          ▼
-   ┌───────────────┐
-   │   Reschedule  │
-   │    Agent      │
-   └───────────────┘
+                     ┌───────────────┐
+                     │   Supervisor  │
+                     │ Intent Router │
+                     └──────┬────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+ ┌──────────────┐   ┌──────────────┐   ┌────────────────┐
+ │ Information  │   │   Booking    │   │ Cancellation   │
+ │    Agent     │   │    Agent     │   │     Agent      │
+ └──────────────┘   └──────────────┘   └────────────────┘
+                            │
+                            ▼
+                    ┌────────────────┐
+                    │ Rescheduling   │
+                    │     Agent      │
+                    └────────────────┘
 ```
 
-### Agent Responsibilities
+---
 
-- **Supervisor**: Analyzes user input, classifies intent (get_info, book, cancel, reschedule, end), and routes to the appropriate agent
-- **Info Agent**: Handles queries about available slots, doctor schedules, and patient appointment lookups
-- **Booking Agent**: Collects booking details and creates new appointments
-- **Cancellation Agent**: Handles appointment cancellation requests
-- **Rescheduling Agent**: Manages moving appointments to different time slots
+# Agent Responsibilities
 
-### Technology Stack
+### Supervisor Agent
 
-- **LangGraph**: Orchestrates the multi-agent workflow and state management
-- **LangChain**: Provides the LLM integration and tool framework
-- **Grok-4 (xAI)**: Powers the conversational AI capabilities
-- **Pandas**: Manages the CSV-based data storage
-- **Pydantic**: Handles structured data validation
+* Interprets user requests.
+* Determines the underlying intent.
+* Routes conversations to the appropriate specialized agent.
+* Handles intents such as:
 
-## Project Structure
+  * Information requests
+  * Appointment booking
+  * Appointment cancellation
+  * Appointment rescheduling
+  * Conversation termination
+
+### Information Agent
+
+Responsible for retrieving appointment-related information, including:
+
+* Available appointment slots
+* Doctor schedules
+* Existing patient appointments
+
+### Booking Agent
+
+Handles the appointment creation process by:
+
+* Gathering booking details
+* Validating availability
+* Confirming and recording appointments
+
+### Cancellation Agent
+
+Processes requests to remove previously scheduled appointments.
+
+### Rescheduling Agent
+
+Moves existing appointments to new available time slots after verifying availability.
+
+---
+
+# Technology Stack
+
+| Technology       | Purpose                                      |
+| ---------------- | -------------------------------------------- |
+| **LangGraph**    | Agent orchestration and workflow execution   |
+| **LangChain**    | LLM integration and tool management          |
+| **Grok-4 (xAI)** | Natural language understanding and reasoning |
+| **Pandas**       | Reading and updating appointment records     |
+| **Pydantic**     | Data validation and structured outputs       |
+
+---
+
+# Project Directory Structure
 
 ```
 dental_agent_project/
-├── main.py                          # Entry point - interactive CLI
-├── doctor_availability.csv          # Data store for appointments
-├── requirements.txt                 # Python dependencies
+│
+├── main.py
+├── doctor_availability.csv
+├── requirements.txt
+│
 ├── dental_agent/
-│   ├── agent.py                     # Main agent definition & tools
+│   ├── agent.py
+│   │
 │   ├── config/
-│   │   └── settings.py              # Configuration & environment
+│   │   └── settings.py
+│   │
 │   ├── models/
-│   │   └── state.py                 # State schema definitions
+│   │   └── state.py
+│   │
 │   ├── tools/
-│   │   ├── csv_reader.py            # Read operations (query tools)
-│   │   └── csv_writer.py            # Write operations (mutation tools)
+│   │   ├── csv_reader.py
+│   │   └── csv_writer.py
+│   │
 │   ├── agents/
-│   │   ├── supervisor.py            # Intent classification & routing
-│   │   ├── info_agent.py            # Information queries
-│   │   ├── booking_agent.py         # Appointment booking
-│   │   ├── cancellation_agent.py    # Appointment cancellation
-│   │   └── rescheduling_agent.py    # Appointment rescheduling
+│   │   ├── supervisor.py
+│   │   ├── info_agent.py
+│   │   ├── booking_agent.py
+│   │   ├── cancellation_agent.py
+│   │   └── rescheduling_agent.py
+│   │
 │   └── workflows/
-│       └── graph.py                 # LangGraph workflow definition
+│       └── graph.py
 ```
 
-## Installation
+### File Description
 
-### Prerequisites
+* **main.py** – Starts the interactive chatbot.
+* **doctor_availability.csv** – Stores doctor schedules and appointment records.
+* **agent.py** – Initializes the LLM and registers tools.
+* **settings.py** – Loads environment variables and model configuration.
+* **state.py** – Defines the shared conversation state.
+* **csv_reader.py** – Contains data retrieval utilities.
+* **csv_writer.py** – Contains appointment modification utilities.
+* **supervisor.py** – Performs intent detection and routing.
+* **info_agent.py** – Handles informational queries.
+* **booking_agent.py** – Creates appointments.
+* **cancellation_agent.py** – Cancels appointments.
+* **rescheduling_agent.py** – Updates appointment timings.
+* **graph.py** – Defines the LangGraph workflow.
 
-- Python 3.10 or higher
-- An xAI API key (Grok-4 model)
+---
 
-### Steps
+# Installation
 
-1. **Clone the repository** and navigate to the project directory:
-   ```bash
-   cd dental_agent_project
-   ```
+## Prerequisites
 
-2. **Create a virtual environment** (recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+* Python 3.10+
+* Valid xAI API key for Grok-4
 
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Setup
 
-4. **Configure environment variables**:
+### Clone the repository
 
-   Create a `.env` file in the project root with your xAI API key:
-   ```
-   XAI_API_KEY=your_api_key_here
-   MODEL_NAME=grok-4
-   TEMPERATURE=0
-   ```
+```bash
+cd dental_agent_project
+```
 
-   You can obtain an API key from [xAI Console](https://console.x.ai/).
+### Create and activate a virtual environment
 
-## Usage
+```bash
+python -m venv venv
 
-### Running the System
+# Linux/macOS
+source venv/bin/activate
 
-Start the interactive appointment management system:
+# Windows
+venv\Scripts\activate
+```
+
+### Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Configure environment variables
+
+Create a `.env` file inside the project directory.
+
+```env
+XAI_API_KEY=your_api_key_here
+MODEL_NAME=grok-4
+TEMPERATURE=0
+```
+
+Replace `your_api_key_here` with your xAI API key before running the project.
+
+---
+
+# Running the Application
+
+Launch the chatbot using:
 
 ```bash
 python main.py
 ```
 
-### Example Interactions
+Once started, users can communicate with the assistant using natural language.
 
-**Check Available Slots:**
-```
-You: Show available slots for an orthodontist
-Agent: Here are the available orthodontist appointments:
-1. 5/10/2026 9:00 - Dr. Emily Johnson
-2. 5/10/2026 10:00 - Dr. Emily Johnson
-3. 5/12/2026 14:00 - Dr. Emily Johnson
-...
-```
+---
 
-**Book an Appointment:**
-```
-You: Book patient 1000082 with Emily Johnson on 5/10/2026 9:00
-Agent: Let me check that slot first... The slot is available!
-I've booked the appointment:
-- Patient ID: 1000082
-- Doctor: Emily Johnson
-- Date/Time: 5/10/2026 9:00
-- Specialization: orthodontist
-```
+# Sample Conversations
 
-**Check Patient Appointments:**
+## View Available Slots
+
 ```
-You: What appointments does patient 1000048 have?
-Agent: Patient 1000048 has the following appointments:
-1. 5/8/2026 9:00 - Dr. John Doe (general_dentist)
+User:
+Show me available orthodontist appointments.
+
+Assistant:
+The following slots are currently available:
+
+• May 10, 2026 – 9:00 AM
+• May 10, 2026 – 10:00 AM
+• May 12, 2026 – 2:00 PM
+
+Doctor: Dr. Emily Johnson
 ```
 
-**Cancel an Appointment:**
+---
+
+## Schedule an Appointment
+
 ```
-You: Cancel appointment for patient 1000082 at 5/10/2026 9:00
-Agent: I've cancelled the appointment for patient 1000082 on 5/10/2026 at 9:00.
+User:
+Book patient 1000082 with Dr. Emily Johnson on May 10 at 9 AM.
+
+Assistant:
+The requested slot is available.
+
+Your appointment has been confirmed.
+
+Patient ID: 1000082
+Doctor: Dr. Emily Johnson
+Date: May 10, 2026
+Time: 9:00 AM
+Specialization: Orthodontist
 ```
 
-**Reschedule an Appointment:**
+---
+
+## Retrieve Patient Appointments
+
 ```
-You: Reschedule patient 1000082 from 5/10/2026 9:00 to 5/12/2026 10:00
-Agent: Let me verify the new slot is available... It's available!
-I've rescheduled the appointment:
-- Patient ID: 1000082
-- New Date/Time: 5/12/2026 10:00
-- Doctor: Emily Johnson
+User:
+Show appointments for patient 1000048.
+
+Assistant:
+Patient 1000048 currently has:
+
+• May 8, 2026 – 9:00 AM
+  Dr. John Doe
+  General Dentist
 ```
 
-## Available Specializations
+---
 
-The system supports the following dental specializations:
-- General Dentist
-- Oral Surgeon
-- Orthodontist
-- Cosmetic Dentist
-- Prosthodontist
-- Pediatric Dentist
-- Emergency Dentist
+## Cancel an Appointment
 
-## Data Model
+```
+User:
+Cancel patient 1000082's appointment on May 10 at 9 AM.
 
-The appointment data is stored in `doctor_availability.csv` with the following structure:
+Assistant:
+The appointment has been successfully cancelled.
+```
 
-| Field | Description |
-|-------|-------------|
-| date_slot | Appointment date and time (M/D/YYYY H:MM) |
-| specialization | Type of dental specialist |
-| doctor_name | Name of the dentist |
-| is_available | Boolean indicating if slot is open |
-| patient_to_attend | Patient ID if booked, empty if available |
+---
 
-## For Students: How the Flow Works
+## Reschedule an Appointment
 
-Understanding this system helps demonstrate several key AI engineering concepts:
+```
+User:
+Move patient 1000082's appointment from May 10 at 9 AM to May 12 at 10 AM.
 
-### 1. Intent Classification
+Assistant:
+The requested slot is available.
 
-When a user sends a message, the Supervisor agent analyzes the text to determine what action the user wants. This is done using structured output parsing, where the LLM returns a JSON object with:
-- `intent`: The type of request (get_info, book, cancel, reschedule, end)
-- `next_agent`: Which specialized agent should handle it
-- `reasoning`: Explanation of the decision
+Your appointment has been successfully rescheduled.
 
-### 2. Tool Use in Agents
+New Date:
+May 12, 2026
 
-Each specialized agent has access to specific tools. For example, the Info Agent can query available slots, but cannot book appointments. This demonstrates the principle of least privilege in agent design.
+Time:
+10:00 AM
 
-### 3. State Management
+Doctor:
+Dr. Emily Johnson
+```
 
-LangGraph maintains conversation state across all agents. The state includes:
-- Message history (for context)
-- Current intent and routing decision
-- Parameters collected during booking (patient_id, doctor, date)
-- Tool execution results
-- Final responses
+---
 
-### 4. Conditional Routing
+# Supported Dental Specializations
 
-The graph uses conditional edges to determine flow:
-- After supervisor: Route based on classified intent
-- After agent: Continue to tools if needed, or end if response is complete
+The system currently supports appointments for:
 
-### 5. Data Layer Abstraction
+* General Dentist
+* Oral Surgeon
+* Orthodontist
+* Cosmetic Dentist
+* Prosthodontist
+* Pediatric Dentist
+* Emergency Dentist
 
-Tools provide an abstraction layer over the CSV data, making it easy to:
-- Change the data source (e.g., to a database)
-- Add validation
-- Modify query logic without changing agent code
+---
 
-## Configuration
+# Appointment Dataset
 
-Environment variables can be set in `.env`:
+Appointment information is maintained inside `doctor_availability.csv`.
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| XAI_API_KEY | Your xAI API key | Required |
-| MODEL_NAME | LLM model to use | grok-4 |
-| TEMPERATURE | LLM creativity (0=deterministic) | 0 |
+| Column              | Description                     |
+| ------------------- | ------------------------------- |
+| `date_slot`         | Appointment date and time       |
+| `specialization`    | Dental specialty                |
+| `doctor_name`       | Assigned dentist                |
+| `is_available`      | Indicates slot availability     |
+| `patient_to_attend` | Patient ID (empty if available) |
 
-## License
+---
 
-This project is provided for educational purposes.
+# Understanding the Workflow
+
+This project demonstrates several important concepts in modern AI application development.
+
+## Intent Recognition
+
+Every user message is first processed by the Supervisor Agent, which classifies the request into one of several predefined intents such as:
+
+* Information lookup
+* Booking
+* Cancellation
+* Rescheduling
+* Exit
+
+The model returns structured information describing the detected intent, the selected agent, and the reasoning behind the decision.
+
+---
+
+## Tool-Based Agent Execution
+
+Each specialized agent has access only to the tools required for its task.
+
+For example:
+
+* The Information Agent can retrieve appointment data but cannot modify it.
+* The Booking Agent can create appointments.
+* The Cancellation Agent removes appointments.
+* The Rescheduling Agent updates appointment timings.
+
+This modular design improves maintainability and security.
+
+---
+
+## Shared Conversation State
+
+LangGraph maintains a centralized state throughout the conversation.
+
+The shared state stores:
+
+* Conversation history
+* Current intent
+* Routing decisions
+* Patient information
+* Appointment details
+* Tool outputs
+* Final responses
+
+This allows agents to collaborate without losing context.
+
+---
+
+## Dynamic Workflow Routing
+
+The execution graph changes dynamically based on the user's request.
+
+Typical execution flow:
+
+```
+User
+      ↓
+Supervisor
+      ↓
+Intent Detection
+      ↓
+Selected Agent
+      ↓
+Tool Execution
+      ↓
+Response
+```
+
+Conditional routing ensures that only the relevant components participate in each interaction.
+
+---
+
+## Data Access Layer
+
+The system separates business logic from data storage through dedicated tool modules.
+
+This abstraction makes it straightforward to:
+
+* Replace the CSV backend with a database
+* Add validation rules
+* Extend query capabilities
+* Modify storage logic without changing agent behavior
+
+---
+
+# Configuration
+
+The application can be customized through the `.env` file.
+
+| Environment Variable | Description         | Default  |
+| -------------------- | ------------------- | -------- |
+| `XAI_API_KEY`        | xAI API key         | Required |
+| `MODEL_NAME`         | Language model      | `grok-4` |
+| `TEMPERATURE`        | Response randomness | `0`      |
+
+A temperature of **0** produces deterministic and consistent responses, making it suitable for appointment management tasks where reliability is preferred over creativity.
